@@ -1,5 +1,7 @@
 # FloodMonitor gRPC
 
+In dieser Aufgabe werden Wasserstände an Messstationen simuliert und über gRPC bereitgestellt. Ein Python-Client kann Messwerte und Warnungen vom Java-Server abrufen.
+
 ## Voraussetzungen
 
 - Java 21
