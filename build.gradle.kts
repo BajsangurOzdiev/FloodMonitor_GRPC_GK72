@@ -6,7 +6,10 @@ plugins {
 group = "at.tgm.bozdiev"
 version = "1.0.0"
 
-java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
 repositories { mavenCentral() }
 

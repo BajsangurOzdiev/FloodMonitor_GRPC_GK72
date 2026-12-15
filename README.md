@@ -6,46 +6,46 @@
 
 Eigenständige Java-gRPC-Erweiterung mit Python-CLI. Die Simulation, Warnberechnung, Speicherung und gRPC-API nutzen denselben Serverprozess und dieselben Daten. Der Python-Client ruft den gRPC-Server direkt auf; REST ist kein Zwischenweg.
 
-## Voraussetzungen und Start
+## Schnellstart (Windows / PowerShell)
 
-Benötigt werden JDK 21+, Python 3.10+ und Netzwerkzugriff beim ersten Gradle-Build zum Laden der Plugins/Abhängigkeiten. `protoc` muss nicht separat installiert oder ausgeführt werden.
+Benötigt werden JDK 21 und Python 3.12. Server und Client in **zwei Terminals** starten.
 
-Windows (PowerShell):
-
-```powershell
-cd Bozdiev_FloodMonitor_GRPC
-./gradlew.bat clean test
-./gradlew.bat runServer
-```
-
-Linux/macOS:
-
-```bash
-cd Bozdiev_FloodMonitor_GRPC
-./gradlew clean test
-./gradlew runServer
-```
-
-Server und Client laufen in getrennten Terminals. Der Server beendet sich mit Ctrl+C. Konfiguration erfolgt über `FLOODMONITOR_PORT` (Standard `9090`) und `SIMULATION_INTERVAL_MS` (Standard `5000`, mindestens `100`). Ein Beispiel steht in [.env.example](.env.example). Der Simulator wird genau einmal vom Server gestartet, unabhängig von der Anzahl an Abonnenten.
-
-## Python-Client
+**Terminal 1 – Projekt-Hauptordner:**
 
 ```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r client/requirements.txt
-python client/generate_stubs.py
-python client/main.py stations
-python client/main.py station ST-001
-python client/main.py latest ST-001
-python client/main.py history ST-001 --limit 20 --from-time 2026-12-15T10:00:00Z
-python client/main.py alerts --river Donau
-python client/main.py subscribe ST-001
+.\gradlew.bat clean build
+.\gradlew.bat runServer
 ```
 
-`--target host:port` ändert das Ziel. Unary-Aufrufe haben standardmäßig drei Sekunden Deadline (`--timeout` änderbar). Der Stream hat standardmäßig keine Deadline und kann jederzeit mit Ctrl+C abgebrochen werden; `--stream-timeout SEKUNDEN` setzt stattdessen eine Laufzeitbegrenzung. Der Client verwendet einen Kanal pro CLI-Aufruf und schließt ihn beim Ende; im Stream wird der asynchrone Kanal im `finally`-Block geschlossen.
+Server auf `localhost:9090` laufen lassen. Beenden mit Ctrl+C.
 
-Python-Stubs liegen für einen direkten Start im `client/`-Ordner bei. `generate_stubs.py` regeneriert sie aus dem Vertrag, wenn dieser geändert wird.
+**Terminal 2 – Python-Client, gestartet aus dem Projekt-Hauptordner:**
+
+```powershell
+cd client
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py stations
+```
+
+Wenn `py` nicht erkannt wird, Python 3.12 über den [Python Install Manager](https://www.python.org/downloads/windows/) installieren (`winget install 9NQ7512CXL7T -e`), danach `py install 3.12` ausführen. Alternativ `py` durch den vollständigen Pfad zu deiner `python.exe` ersetzen. Python-Stubs sind bereits enthalten; `generate_stubs.py` wird nur nach Änderungen an der `.proto`-Datei benötigt.
+
+### Client-Befehle
+
+Im `client`-Ordner mit `.\.venv\Scripts\python.exe main.py`:
+
+```powershell
+.\.venv\Scripts\python.exe main.py stations --river Donau
+.\.venv\Scripts\python.exe main.py stations --active false
+.\.venv\Scripts\python.exe main.py stations --warning CRITICAL
+.\.venv\Scripts\python.exe main.py station ST-001
+.\.venv\Scripts\python.exe main.py latest ST-001
+.\.venv\Scripts\python.exe main.py history ST-001 --from-time 2026-12-15T10:00:00Z --to-time 2026-12-15T12:00:00Z --limit 20 --warning CRITICAL
+.\.venv\Scripts\python.exe main.py alerts --river Donau --warning CRITICAL
+.\.venv\Scripts\python.exe main.py subscribe ST-001 --warning WARNING --stream-timeout 12
+```
+
+Unary-Aufrufe haben standardmäßig drei Sekunden Deadline (`--timeout` änderbar). Ohne `--stream-timeout` läuft der Stream bis Ctrl+C. Eine Deadline beendet den Client-Stream, nicht den Server.
 
 ### Verifiziertes Terminal-Transkript
 
