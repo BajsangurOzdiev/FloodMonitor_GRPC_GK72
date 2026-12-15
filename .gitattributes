@@ -1,0 +1,9 @@
+* text=auto
+*.java text eol=lf
+*.kt text eol=lf
+*.proto text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.properties text eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf

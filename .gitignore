@@ -1,0 +1,7 @@
+.gradle/
+.gradle-home/
+build/
+.venv/
+__pycache__/
+client/__pycache__/
+*.pyc
